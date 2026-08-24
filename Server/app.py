@@ -20,7 +20,19 @@ app = Flask(__name__)
 # Configure CORS
 CORS(app, resources={
     r"/*": {
-        "origins": ["https://law-pal.vercel.app", "http://localhost:5173"],
+        "origins": [
+            "https://law-pal.vercel.app",
+            "http://localhost:5173",
+            "http://localhost:5174",
+            "http://localhost:5175",
+            "http://localhost:5176",
+            "http://localhost:5177",
+            "http://127.0.0.1:5173",
+            "http://127.0.0.1:5174",
+            "http://127.0.0.1:5175",
+            "http://127.0.0.1:5176",
+            "http://127.0.0.1:5177",
+        ],
         "methods": ["GET", "POST", "OPTIONS"],
         "allow_headers": ["Content-Type", "X-User-ID"],
     }
@@ -258,14 +270,8 @@ def handle_chat(service: str):
         return jsonify({"error": str(e)}), 500
 
 # Route for fetching chat history
-@app.route('/<service>/history', methods=['GET', 'OPTIONS'])
+@app.route('/<service>/history', methods=['GET'])
 def get_chat_history(service):
-    if request.method == 'OPTIONS':
-        response = jsonify({"message": "CORS preflight successful"})
-        response.headers.add("Access-Control-Allow-Origin", "https://law-pal.vercel.app")
-        response.headers.add("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        response.headers.add("Access-Control-Allow-Headers", "Content-Type, X-User-ID")
-        return response, 200
     if service not in conversation_histories:
         return jsonify({"error": "Invalid service category"}), 400
     user_id = request.headers.get('X-User-ID', 'default_user')
@@ -273,14 +279,8 @@ def get_chat_history(service):
     return jsonify({"history": history}), 200
 
 # Route for chatbot queries
-@app.route('/<service>/chat', methods=['POST', 'OPTIONS'])
+@app.route('/<service>/chat', methods=['POST'])
 def chat_service(service):
-    if request.method == 'OPTIONS':
-        response = jsonify({"message": "CORS preflight successful"})
-        response.headers.add("Access-Control-Allow-Origin", "https://law-pal.vercel.app")
-        response.headers.add("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        response.headers.add("Access-Control-Allow-Headers", "Content-Type, X-User-ID")
-        return response, 200
     if service not in conversation_histories:
         return jsonify({"error": "Invalid service category"}), 400
     return handle_chat(service)
